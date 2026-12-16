@@ -15,14 +15,16 @@ function findFirst(game, count, at) {
 export function stagedGame(shot, seed) {
   const game = createGame(seed);
   if (shot === 'cover') {
-    // Scene 2 mid-hunt: three ringed, four still hiding, counter live.
+    // Playable cover: Scene 3 hero shot, only two differences ringed —
+    // the clock, the dark window and the sate sign are left findable
+    // inside the screenshot itself, so the judge plays along.
     startGame(game);
-    startScene(game, 1);
+    startScene(game, 2);
     game.score = 0;
     game.elapsed = 47;
-    findFirst(game, 3, 10);
+    findFirst(game, 2, 10);
     game.elapsed = 47;
-    game.message = 'Found: the kopi umbrella changed its stripes and point. +300';
+    game.message = '2 ringed — can you spot the clock, the window, the sign?';
     return game;
   }
   if (shot === 'hint') {
