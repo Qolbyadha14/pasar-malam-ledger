@@ -1,4 +1,6 @@
-// Pasar Malam — hand-in program (Node 22, standard library only).
+// Pasar Malam v2 — hand-in program (Node 22, standard library only).
+// v2: playable Scene 3 cover, filled foreground, narrative differences
+// (cat paw, skewer count, empty ferris cabin, cut kite tail), ledger stamp.
 // Copies the static game and its screenshots to the output directory and
 // writes the dossier the judge reads, using the kit library unchanged.
 // Deterministic: no clock, no randomness, no network.
@@ -25,4 +27,4 @@ const caps = {
 };
 
 writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
-console.log('Pasar Malam handed in: game, screenshots and dossier written.');
+console.log('Pasar Malam v2 handed in: game, screenshots and dossier written.');
