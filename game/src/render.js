@@ -114,25 +114,32 @@ function drawFerris(ctx, flags, time) {
         (k + i) % 2 ? '#ffe29a' : '#ff9f68');
     }
     const isDiffCabin = Math.abs(x - 392) < 4 && Math.abs(y - 245) < 4;
-    if (isDiffCabin && flags.has('cabin-shape')) {
-      rr(ctx, x - 17, y - 6, 34, 32, 4);
-      ctx.fillStyle = cabinCols[i];
+    ctx.beginPath();
+    ctx.arc(x, y + 8, 17, Math.PI, 0);
+    ctx.closePath();
+    ctx.fillStyle = cabinCols[i];
+    ctx.fill();
+    ctx.strokeStyle = '#241733';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    if (isDiffCabin && !flags.has('cabin-occupied')) {
+      // A passenger rides this cabin — head, shoulders, waving arm.
+      // On the altered panel the seat is empty: a story, not a recolour.
+      circle(ctx, x - 3, y - 8, 9, '#ffd9b3');
+      ctx.beginPath();
+      ctx.arc(x - 3, y - 11, 9, Math.PI, 0);
+      ctx.fillStyle = '#33204d';
       ctx.fill();
-      ctx.strokeStyle = '#241733';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      rr(ctx, x - 10, y + 2, 20, 12, 2);
-      ctx.fillStyle = '#fff3cf';
+      rr(ctx, x - 13, y + 1, 20, 9, 4);
+      ctx.fillStyle = '#e63946';
+      ctx.fill();
+      line(ctx, x + 6, y + 2, x + 17, y - 12, '#ffd9b3', 5);
+      circle(ctx, x + 18, y - 13, 4.2, '#ffd9b3');
+    } else if (isDiffCabin) {
+      rr(ctx, x - 9, y - 4, 18, 12, 3);
+      ctx.fillStyle = 'rgba(23,16,42,0.75)';
       ctx.fill();
     } else {
-      ctx.beginPath();
-      ctx.arc(x, y + 8, 17, Math.PI, 0);
-      ctx.closePath();
-      ctx.fillStyle = cabinCols[i];
-      ctx.fill();
-      ctx.strokeStyle = '#241733';
-      ctx.lineWidth = 3;
-      ctx.stroke();
       circle(ctx, x, y + 2, 6, '#fff3cf');
     }
   }
@@ -328,6 +335,18 @@ function drawStall(ctx, x, w, roofCol, bodyCol) {
   }
   ctx.fillStyle = 'rgba(0,0,0,0.18)';
   ctx.fillRect(x - 8, 352, w + 16, 7);
+  // Hanging bulbs under the awning + counter plank detail.
+  for (let i = 0; i < 6; i++) {
+    const bx = x + 16 + (i * (w - 32)) / 5;
+    line(ctx, bx, 356, bx, 366, 'rgba(20,12,34,0.8)', 2);
+    circle(ctx, bx, 371, 4.6, i % 2 ? '#ffe29a' : '#ff9f68');
+    circle(ctx, bx, 371, 9, 'rgba(255,190,90,0.18)');
+  }
+  for (let i = 1; i < 5; i++) {
+    line(ctx, x + (i * w) / 5, 406, x + (i * w) / 5, 472, 'rgba(0,0,0,0.20)', 3);
+  }
+  ctx.fillStyle = 'rgba(255,209,102,0.20)';
+  ctx.fillRect(x, 468, w, 4);
 }
 
 function drawSateStall(ctx, flags) {
@@ -344,18 +363,25 @@ function drawSateStall(ctx, flags) {
   rr(ctx, 44, 438, 104, 26, 6);
   ctx.fillStyle = '#2b2b36';
   ctx.fill();
-  for (let i = 0; i < 6; i++) {
-    const x = 56 + i * 16;
+  // Six skewers on the grill — four when flagged, the gap tells it.
+  const skewerXs = flags.has('skewer-count')
+    ? [56, 72, 120, 136]
+    : [56, 72, 88, 104, 120, 136];
+  for (const x of skewerXs) {
     line(ctx, x, 452, x + 8, 414, '#d9b380', 2.5);
     for (let k = 0; k < 3; k++) circle(ctx, x + 5 + k * 2, 424 + k * 8, 5, k % 2 ? '#a85b2a' : '#7c3f16');
   }
-  ctx.strokeStyle = 'rgba(255,246,230,0.5)';
-  ctx.lineWidth = 3;
+  // Ember glow under the grill.
+  for (let i = 0; i < 8; i++) circle(ctx, 54 + i * 13, 458, 3.4, i % 2 ? '#ff9f68' : '#e63946');
+  ctx.strokeStyle = 'rgba(255,246,230,0.55)';
+  ctx.lineWidth = 3.5;
   for (const sx of [66, 96, 126]) {
     ctx.beginPath();
     ctx.moveTo(sx, 406);
-    ctx.bezierCurveTo(sx - 8, 388, sx + 9, 378, sx, 360);
+    ctx.bezierCurveTo(sx - 10, 386, sx + 11, 374, sx - 2, 352);
     ctx.stroke();
+    circle(ctx, sx - 2, 344, 7, 'rgba(255,246,230,0.20)');
+    circle(ctx, sx + 5, 330, 10, 'rgba(255,246,230,0.13)');
   }
   // Spice jars on the counter: four, or three when flagged.
   const jarCols = ['#e63946', '#f4a261', '#2a9d8f', '#e9c46a'];
@@ -443,9 +469,10 @@ function drawToyStall(ctx, flags) {
     ctx.fillStyle = 'rgba(255,255,255,0.45)';
     ctx.fill();
   }
-  // Kite on a pole, gone when flagged.
+  // Kite on a pole; when flagged its tail bows are gone and only a
+  // cut string dangles — the kite itself stays, the story changes.
   line(ctx, 528, 470, 528, 392, '#4a2c1a', 4);
-  if (!flags.has('kite-gone')) {
+  {
     ctx.beginPath();
     ctx.moveTo(528, 330);
     ctx.lineTo(556, 368);
@@ -459,15 +486,26 @@ function drawToyStall(ctx, flags) {
     ctx.stroke();
     line(ctx, 528, 330, 528, 406, '#7c3f16', 2);
     line(ctx, 500, 368, 556, 368, '#7c3f16', 2);
-    for (let i = 0; i < 3; i++) {
-      const ty = 414 + i * 16;
+    if (flags.has('kite-string')) {
+      ctx.strokeStyle = 'rgba(255,246,230,0.8)';
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.moveTo(528, ty);
-      ctx.lineTo(516, ty + 8);
-      ctx.lineTo(540, ty + 8);
-      ctx.closePath();
-      ctx.fillStyle = i % 2 ? '#4ecdc4' : '#ff6b9d';
-      ctx.fill();
+      ctx.moveTo(528, 406);
+      ctx.quadraticCurveTo(540, 428, 532, 448);
+      ctx.stroke();
+      line(ctx, 532, 448, 524, 456, 'rgba(255,246,230,0.8)', 2.5);
+      line(ctx, 532, 448, 540, 456, 'rgba(255,246,230,0.8)', 2.5);
+    } else {
+      for (let i = 0; i < 3; i++) {
+        const ty = 414 + i * 16;
+        ctx.beginPath();
+        ctx.moveTo(528, ty);
+        ctx.lineTo(516, ty + 8);
+        ctx.lineTo(540, ty + 8);
+        ctx.closePath();
+        ctx.fillStyle = i % 2 ? '#4ecdc4' : '#ff6b9d';
+        ctx.fill();
+      }
     }
   }
   // Toy drums and spinning tops on the counter.
@@ -481,7 +519,7 @@ function drawToyStall(ctx, flags) {
   text(ctx, 'mainan', 490, 466, 13, '#ffd9ec', 'center', 600);
 }
 
-function drawCat(ctx, x, y, col) {
+function drawCat(ctx, x, y, col, pawUp = false) {
   // Sitting market cat: body, head, ears, curled tail.
   ctx.beginPath();
   ctx.ellipse(x, y + 16, 24, 20, 0, 0, Math.PI * 2);
@@ -512,6 +550,16 @@ function drawCat(ctx, x, y, col) {
   ctx.lineWidth = 7;
   ctx.stroke();
   for (const dx of [-12, 0, 12]) line(ctx, x + dx, y + 2, x + dx, y + 14, 'rgba(60,30,10,0.35)', 3);
+  if (pawUp) {
+    // One front paw raised in a wave, pads showing.
+    line(ctx, x + 16, y + 18, x + 34, y - 16, col, 11);
+    circle(ctx, x + 36, y - 20, 10, col);
+    circle(ctx, x + 36, y - 18, 4.5, '#ff9db0');
+    for (const dx of [-7, 0, 7]) circle(ctx, x + 36 + dx, y - 27, 2.6, '#ff9db0');
+  } else {
+    circle(ctx, x - 12, y + 34, 7, col);
+    circle(ctx, x + 12, y + 34, 7, col);
+  }
 }
 
 function drawGroundAndCrowd(ctx, scene, flags, seed) {
@@ -540,7 +588,7 @@ function drawGroundAndCrowd(ctx, scene, flags, seed) {
   if (flags.has('cat-moved')) {
     drawCat(ctx, 386, 472, '#f4a261');
   } else if (!flags.has('cat-gone')) {
-    drawCat(ctx, 318, 472, '#f4a261');
+    drawCat(ctx, 318, 472, '#f4a261', flags.has('cat-paw'));
   }
   // Shopper silhouettes with bags, seeded so both panels match.
   const people = [[96, '#ff9f68'], [238, '#4ecdc4'], [428, '#c084fc'], [548, '#7bd88f']];
@@ -556,6 +604,51 @@ function drawGroundAndCrowd(ctx, scene, flags, seed) {
   // String of small bulbs along the ground line.
   for (let i = 0; i < 15; i++) {
     circle(ctx, 20 + i * 38, 478 + Math.sin(i * 1.3) * 3, 3.2, i % 2 ? '#ffe29a' : '#ff9f68');
+  }
+  // Puddle reflections: bulb light smeared on wet paving, both panels.
+  for (const [x, col] of [[70, '#ffd166'], [180, '#ff9f68'], [290, '#4ecdc4'], [470, '#ffd166'], [540, '#ff6b9d']]) {
+    ctx.beginPath();
+    ctx.ellipse(x, 522, 42, 7, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(20,16,44,0.55)';
+    ctx.fill();
+    for (let i = 0; i < 5; i++) {
+      ctx.globalAlpha = 0.5 - i * 0.09;
+      ctx.fillStyle = col;
+      ctx.fillRect(x - 26 + i * 12, 518 + (i % 2) * 5, 8, 2.6);
+    }
+    ctx.globalAlpha = 1;
+  }
+  // Fruit crates and kopi cups left on the paving — goods with depth.
+  for (const [cx, cols] of [[64, ['#ff6b6b', '#ffd166', '#7bd88f']], [512, ['#f4a261', '#e63946', '#ffd166']]]) {
+    rr(ctx, cx - 36, 502, 72, 30, 4);
+    ctx.fillStyle = '#5d3a1e';
+    ctx.fill();
+    line(ctx, cx - 36, 514, cx + 36, 514, '#3d2513', 3);
+    cols.forEach((col, i) => {
+      circle(ctx, cx - 20 + i * 20, 500, 10, col);
+      circle(ctx, cx - 23 + i * 20, 496, 3.4, 'rgba(255,255,255,0.5)');
+    });
+  }
+  for (const cx of [150, 452]) {
+    rr(ctx, cx - 11, 514, 22, 16, 4);
+    ctx.fillStyle = '#fff6e5';
+    ctx.fill();
+    ctx.fillStyle = '#6f4e37';
+    ctx.fillRect(cx - 11, 514, 22, 5);
+  }
+  // Foreground shopper silhouettes framing the bottom corners, so the
+  // lower third reads as depth instead of empty dark.
+  for (const [x, s] of [[26, 1], [118, 0.78], [556, 1.05]]) {
+    ctx.fillStyle = '#160d2a';
+    circle(ctx, x, 540 - 44 * s, 20 * s, '#160d2a');
+    ctx.beginPath();
+    ctx.ellipse(x, 556, 34 * s, 30 * s, 0, Math.PI, 0);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,209,102,0.35)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(x, 540 - 44 * s, 20 * s, Math.PI * 1.15, Math.PI * 1.75);
+    ctx.stroke();
   }
 }
 
@@ -676,6 +769,12 @@ function drawHud(ctx, game) {
   const streakTxt = game.streak >= 2 ? `  ·  STREAK ×${Math.min(game.streak, 3)}` : '';
   text(ctx, `HINTS ${'●'.repeat(game.hintsLeft)}${'○'.repeat(Math.max(0, 3 - game.hintsLeft))}${streakTxt}`,
     VIEW.w - 36, 74, 15, GOLD, 'right', 600);
+  // Combo meter: three segments filling with the streak multiplier.
+  for (let i = 0; i < 3; i++) {
+    rr(ctx, VIEW.w - 36 - (3 - i) * 34, 82, 28, 7, 3.5);
+    ctx.fillStyle = game.streak > i ? LIME : 'rgba(255,246,230,0.22)';
+    ctx.fill();
+  }
   // Footer message + controls.
   text(ctx, game.message, 36, VIEW.h - 44, 17, INK, 'left', 600);
   text(ctx, 'Click either picture · H hint (−50) · R restart scene · M mute · 1–3 scene',
@@ -704,6 +803,21 @@ function drawCard(ctx, title, lines, button) {
     ctx.fillStyle = '#c94f4f';
     ctx.fill();
     text(ctx, button, VIEW.w / 2, y + h - 36, 19, '#ffffff');
+  }
+  if (title.includes('COMPLETE') || title.includes('BALANCED')) {
+    // The ledger stamp slams down rotated in the corner: LUNAS.
+    ctx.save();
+    ctx.translate(x + w - 86, y + 64);
+    ctx.rotate(-0.24);
+    rr(ctx, -72, -26, 144, 52, 8);
+    ctx.strokeStyle = 'rgba(141,255,106,0.92)';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    rr(ctx, -64, -19, 128, 38, 6);
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    text(ctx, '✓ LUNAS', 0, 1, 27, 'rgba(141,255,106,0.95)');
+    ctx.restore();
   }
   return { x: VIEW.w / 2 - 170, y: y + h - 58, w: 340, h: 42 };
 }
